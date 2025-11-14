@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>FashionHub — Mini Dress Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --brand:#e91e63;
+    --muted:#6b7280;
+    --card:#ffffff;
+    --bg:#fff0f5;
+    --success:#10b981;
+  }
+  *{box-sizing:border-box;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,"Helvetica Neue",Arial;}
+  body{margin:0;background:var(--bg);color:#111;}
+  .topbar{background:linear-gradient(90deg,var(--brand),#ff4081);color:#fff;padding:12px 18px;display:flex;align-items:center;gap:12px;justify-content:space-between;position:sticky;top:0;z-index:20;box-shadow:0 2px 6px rgba(2,6,23,0.08)}
+  .brand{display:flex;gap:12px;align-items:center}
+  .logo{background:#fff;color:var(--brand);font-weight:700;padding:6px 10px;border-radius:6px}
+  .searchbar{flex:1;max-width:640px;margin:0 18px;display:flex}
+  .searchbar input{flex:1;padding:8px 12px;border-radius:8px 0 0 8px;border:none;outline:none}
+  .searchbar button{padding:8px 12px;border-radius:0 8px 8px 0;border:none;background:#fff;color:var(--brand);font-weight:600;cursor:pointer}
+  .nav-actions{display:flex;gap:8px;align-items:center}
+  .nav-btn{background:transparent;border:1px solid rgba(255,255,255,0.12);color:#fff;padding:7px 10px;border-radius:8px;cursor:pointer}
+  .count-badge{background:#fff;color:var(--brand);padding:2px 6px;border-radius:999px;font-weight:700;margin-left:6px;font-size:12px}
+  .container{max-width:1160px;margin:20px auto;padding:0 16px}
+  .grid{display:grid;grid-template-columns:280px 1fr;gap:18px}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}.searchbar{display:none}}
+  .card{background:var(--card);padding:14px;border-radius:10px;box-shadow:0 1px 4px rgba(2,6,23,0.06)}
+  .product-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  @media (max-width:1100px){.product-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:640px){.product-grid{grid-template-columns:1fr}}
+  .product{background:var(--card);padding:12px;border-radius:10px;display:flex;flex-direction:column;gap:8px}
+  .product img{width:100%;height:180px;object-fit:cover;border-radius:8px}
+  .product h3{margin:0;font-size:16px}
+  .price{font-weight:700;color:var(--brand)}
+  .card-actions{display:flex;gap:8px;margin-top:auto}
+  .btn{padding:8px 10px;border-radius:8px;border:none;cursor:pointer;font-weight:600}
+  .btn-primary{background:var(--brand);color:#fff}
+  .btn-ghost{background:transparent;border:1px solid #e5e7eb}
+  .tag{background:#fce4ec;color:var(--brand);padding:4px 8px;border-radius:999px;font-weight:600;font-size:12px;cursor:pointer}
+  footer{opacity:0.8;color:var(--muted);text-align:center;padding:18px 8px;margin-top:18px}
+  .hidden{display:none}
+  .small{color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">FashionHub</div>
+    <div class="small">Trendy Dress Store</div>
+  </div>
+  <div class="searchbar">
+    <input id="searchInput" placeholder="Search dresses, shoes, accessories..." />
+    <button onclick="searchProducts()">Search</button>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn" onclick="showSection('home')">Home</button>
+    <button class="nav-btn" onclick="showSection('products')">Products</button>
+    <button class="nav-btn" onclick="showSection('wishlist')">Wishlist <span id="wishCount" class="count-badge">0</span></button>
+  </div>
+</header>
+
+<main class="container">
+  <div id="home" class="card">
+    <h2>Welcome to FashionHub 👗</h2>
+    <div class="small">Your one-stop shop for modern fashion — stylish, smart, and affordable.</div>
+    <div style="margin-top:14px;display:flex;flex-wrap:wrap;gap:12px">
+      <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800" style="width:48%;border-radius:10px">
+      <img src="https://images.unsplash.com/photo-1544717302-de2939b7ef71?q=80&w=800" style="width:48%;border-radius:10px">
+    </div>
+  </div>
+
+  <div id="products" class="card" style="margin-top:14px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <h3 style="margin:0">Latest Collection</h3>
+      <select id="sortSelect" onchange="applySort()">
+        <option value="default">Sort — Default</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+      </select>
+    </div>
+    <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:8px">
+      <button class="tag" onclick="filterCategory('All')">All</button>
+      <button class="tag" onclick="filterCategory('Men')">Men</button>
+      <button class="tag" onclick="filterCategory('Women')">Women</button>
+      <button class="tag" onclick="filterCategory('Kids')">Kids</button>
+      <button class="tag" onclick="filterCategory('Footwear')">Footwear</button>
+      <button class="tag" onclick="filterCategory('Accessories')">Accessories</button>
+    </div>
+    <div id="productsGrid" class="product-grid" style="margin-top:12px"></div>
+  </div>
+
+  <div id="wishlist" class="card hidden" style="margin-top:14px">
+    <h3>Wishlist</h3>
+    <div id="wishlistList"></div>
+  </div>
+
+  <footer>© 2025 FashionHub • Client-side demo for assignment</footer>
+</main>
+
+<script>
+const SAMPLE = [
+  {id:1,name:"Men's Denim Jacket",price:2499,category:'Men',img:"men-jacket.jpg"},
+  {id:2,name:"Women's Floral Dress",price:1899,category:'Women',img:"women-dresses.jpg"},
+  {id:3,name:"Kids Casual Outfit",price:999,category:'Kids',img:"kids-outfit.jpg"},
+  {id:4,name:"Leather Handbag",price:2799,category:'Accessories',img:"handbag.jpg"},
+  {id:5,name:"Men's Sneakers",price:1999,category:'Footwear',img:"sneakers.jpg"},
+  {id:6,name:"Women's Heels",price:2199,category:'Footwear',img:"heels.jpg"},
+  {id:7,name:"Kids Party Dress",price:1599,category:'Kids',img:"kids-party.jpg"},
+  {id:8,name:"Men's Formal Shirt",price:1399,category:'Men',img:"formal-shirt.jpg"},
+  {id:9,name:"Women's Sunglasses",price:899,category:'Accessories',img:"sunglasses.jpg"}
+];
+
+const LS = {wishlist:'fs_wishlist'};
+let PRODUCTS = SAMPLE, FILTER='All', SORT='default';
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'[]')}catch{return []}}
+function save(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function $(id){return document.getElementById(id)}
+function showSection(id){['home','products','wishlist'].forEach(s=>$(s).classList.toggle('hidden',s!==id))}
+function filterCategory(c){FILTER=c;renderProducts()}
+function applySort(){SORT=$('sortSelect').value;renderProducts()}
+function searchProducts(){
+  const t=$('searchInput').value.toLowerCase();
+  const res=PRODUCTS.filter(p=>p.name.toLowerCase().includes(t)||p.category.toLowerCase().includes(t));
+  renderProducts(res);
+}
+function renderProducts(list=PRODUCTS){
+  const g=$('productsGrid');g.innerHTML='';
+  const f=list.filter(p=>FILTER==='All'||p.category===FILTER);
+  const sorted=f.sort((a,b)=>{
+    if(SORT==='price-asc')return a.price-b.price;
+    if(SORT==='price-desc')return b.price-a.price;
+    return 0;
+  });
+  sorted.forEach(p=>{
+    const d=document.createElement('div');
+    d.className='product';
+    d.innerHTML=`<img src="${p.img}" alt="${p.name}"/><h3>${p.name}</h3>
+    <div class="small">${p.category}</div><div class="price">₹ ${p.price}</div>
+    <div class="card-actions"><button class="btn btn-primary" onclick="toggleWishlist(${p.id})">Wishlist</button></div>`;
+    g.appendChild(d);
+  });
+  updateCount();
+}
+function getWishlist(){return load(LS.wishlist)}
+function toggleWishlist(id){
+  let w=getWishlist();
+  if(w.includes(id))w=w.filter(x=>x!==id);else w.push(id);
+  save(LS.wishlist,w);renderWishlist();updateCount();
+}
+function renderWishlist(){
+  showSection('wishlist');
+  const w=getWishlist();
+  const c=$('wishlistList');c.innerHTML='';
+  if(!w.length)return c.innerHTML='<div class="small">Your wishlist is empty</div>';
+  w.forEach(id=>{
+    const p=PRODUCTS.find(x=>x.id===id);
+    if(!p)return;
+    const d=document.createElement('div');
+    d.className='product';
+    d.innerHTML=`<img src="${p.img}"/><h3>${p.name}</h3><div class="price">₹ ${p.price}</div>
+    <button class="btn btn-ghost" onclick="toggleWishlist(${p.id})">Remove</button>`;
+    c.appendChild(d);
+  });
+}
+function updateCount(){$('wishCount').textContent=getWishlist().length}
+renderProducts();
+updateCount();
+</script>
+
+</body>
+</html>
